@@ -61,7 +61,8 @@ import qualified Data.Aeson.Text as A (encodeToTextBuilder)
 #else
 import qualified Data.Aeson.Encode as A (encodeToTextBuilder)
 #endif
-import qualified Data.HashMap.Strict as H (toList)
+import qualified Data.Aeson.Key as K (toText)
+import qualified Data.Aeson.KeyMap as KM (toList)
 import qualified Data.Text as T (Text)
 import qualified Data.Text.Lazy as L (Text)
 import Data.Text.Lazy.Builder (Builder, toLazyText)
@@ -136,7 +137,7 @@ fromValue [] st = fromValue ["\n"] st
 fromValue (delim:delims') st@PState{..} = go
   where
     go (Array v)  = fromCompound st ("[","]") delim (fromValue delims') (toList v)
-    go (Object m) = fromCompound st ("{","}") delim (fromPair delims') (pstSort (H.toList m))
+    go (Object m) = fromCompound st ("{","}") delim (fromPair delims') (pstSort [(K.toText k, v) | (k, v) ← KM.toList m])
     go v          = A.encodeToTextBuilder v
 
 fromCompound ∷ PState

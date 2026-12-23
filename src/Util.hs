@@ -7,7 +7,7 @@
 
 module Util where
 
-import BasePrelude
+import BasePrelude hiding ((!?))
 import Prelude.Unicode
 import Data.List.Unicode ((∖))
 import Data.Monoid.Unicode ((⊕))
@@ -16,9 +16,10 @@ import qualified Control.Monad.Fail as Fail (fail)
 import Control.Monad.State (MonadState, state)
 import Control.Monad.Trans.Maybe (MaybeT(..))
 import Control.Monad.Writer.Class (MonadWriter, tell)
-import Data.Aeson
+import Data.Aeson hiding (Key)
 import Data.Aeson.Types (Parser)
-import qualified Data.HashMap.Strict as H
+import qualified Data.Aeson.Key as K
+import qualified Data.Aeson.KeyMap as KM
 import qualified Data.List.NonEmpty as NE
 import Data.Set (Set)
 import qualified Data.Set as S
@@ -71,7 +72,7 @@ showAsList _ ts xs  = ts ⊕ " " ⊕ intercalate ", " (init xs) ⊕ " and " ⊕ 
 
 expectedKeys ∷ MonadFail m ⇒ [T.Text] → Object → m ()
 expectedKeys xs o =
-  case H.keys o ∖ xs of
+  case map K.toText (KM.keys o) ∖ xs of
     [] → pure ()
     ks → Fail.fail $ "unknown " ⊕ showAsList "key" "keys" (map (\x → "‘" ⊕ T.unpack x ⊕ "’") ks)
 

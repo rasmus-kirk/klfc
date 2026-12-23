@@ -19,7 +19,7 @@ import Data.Monoid.Unicode ((⊕))
 import Util (HumanReadable(..), combineWithOnM, nubWithOnM)
 
 import Control.Monad.Writer (MonadWriter, tell, runWriter)
-import Data.Aeson
+import Data.Aeson hiding (Key)
 import Data.Aeson.Types (typeMismatch)
 import Data.Set (Set)
 import qualified Data.Set as S

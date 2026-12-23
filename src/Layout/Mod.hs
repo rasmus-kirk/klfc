@@ -12,7 +12,7 @@ import BasePrelude
 import Prelude.Unicode
 import Data.Monoid.Unicode ((∅), (⊕))
 
-import Data.Aeson
+import Data.Aeson hiding (Key)
 
 import Layout.Pos (Pos)
 import Permutation (Permutation, isEmptyPermutation, permutate, inverse)

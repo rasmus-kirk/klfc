@@ -34,7 +34,7 @@ import qualified WithPlus as WP
 
 import qualified Control.Monad.Fail as Fail (fail)
 import Data.Aeson.Types (Parser, Object, parseJSON)
-import qualified Data.HashMap.Lazy as HM
+import qualified Data.Aeson.KeyMap as KM
 
 data Modifier
     = CapsLock
@@ -124,8 +124,8 @@ instance HumanReadable Shiftlevel where
 
 parseJSONShiftlevels ∷ Object → Maybe (Parser [Shiftlevel])
 parseJSONShiftlevels o =
-    parseJSON <$> HM.lookup "shiftlevels" o <|>
-    fmap (map (WithBar ∘ (:| []))) ∘ parseJSON <$> HM.lookup "shiftstates" o
+    parseJSON <$> KM.lookup "shiftlevels" o <|>
+    fmap (map (WithBar ∘ (:| []))) ∘ parseJSON <$> KM.lookup "shiftstates" o
 
 empty ∷ Shiftlevel
 empty = WithBar ((∅) :| [])

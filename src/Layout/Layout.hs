@@ -53,11 +53,11 @@ import Data.List.Unicode ((∖))
 import Util (parseString, lensWithDefault', expectedKeys, combineOn, nubWithOn, groupWith', mconcatMapM)
 
 import Control.Monad.Writer (Writer, runWriter, tell)
-import Data.Aeson
+import Data.Aeson hiding (Key)
 import Data.Aeson.TH (deriveJSON)
 import Data.Aeson.Types (Parser)
 import Data.Foldable (toList)
-import qualified Data.HashMap.Strict as HM
+import qualified Data.Aeson.KeyMap as KM
 import qualified Data.List.NonEmpty as NE
 import qualified Data.Text as T (Text, unpack)
 import Data.Text.Lazy.Builder (Builder)
@@ -219,12 +219,12 @@ instance ToJSON Layout where
         let hmInfo = fromValue (∅) $ toJSON info
             hmKeys = fromValue (∅) $ toJSON' keys
             customDeadKeys = concatMap (mapMaybe letterToCustomDeadKey ∘ view _letters) keys
-            hmSingletonKeys  = HM.fromList [ "singletonKeys"  .= singletonKeys  | not (null singletonKeys) ]
-            hmMods           = HM.fromList [ "mods"           .= mods           | not (null mods) ]
-            hmVariants       = HM.fromList [ "variants"       .= variants       | not (null variants) ]
-            hmCustomDeadKeys = HM.fromList [ "customDeadKeys" .= customDeadKeys | not (null customDeadKeys) ]
+            hmSingletonKeys  = KM.fromList [ "singletonKeys"  .= singletonKeys  | not (null singletonKeys) ]
+            hmMods           = KM.fromList [ "mods"           .= mods           | not (null mods) ]
+            hmVariants       = KM.fromList [ "variants"       .= variants       | not (null variants) ]
+            hmCustomDeadKeys = KM.fromList [ "customDeadKeys" .= customDeadKeys | not (null customDeadKeys) ]
         in
-        Object (HM.unions [hmInfo, hmKeys, hmSingletonKeys, hmMods, hmVariants, hmCustomDeadKeys])
+        Object (foldr KM.union KM.empty [hmInfo, hmKeys, hmSingletonKeys, hmMods, hmVariants, hmCustomDeadKeys])
       where
         fromValue _ (Object hm) = hm
         fromValue x _           = x
@@ -295,7 +295,7 @@ parseJSON' = lift3A2 (⧺) parseKeys parseKeysWithShiftlevels
   where
     lift3A2 = liftA2 ∘ liftA2 ∘ liftA2
     parseKeysWithShiftlevels =
-        (\o → HM.lookup "keysWithShiftlevels" o <|> HM.lookup "keysWithShiftstates" o) >>>
+        (\o → KM.lookup "keysWithShiftlevels" o <|> KM.lookup "keysWithShiftstates" o) >>>
         maybe (pure []) (withArray "keys" (pure ∘ toList)) >=>
         mconcatMapM (withObject "keys" parseJSON')
     parseKeys o = do

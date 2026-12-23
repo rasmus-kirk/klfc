@@ -43,7 +43,7 @@ module Layout.Key
     , addCapslock
     ) where
 
-import BasePrelude hiding (toList)
+import BasePrelude hiding (toList, (!?))
 import Prelude.Unicode hiding ((∈), (∉))
 import Data.Foldable.Unicode ((∈), (∉))
 import Data.Monoid.Unicode ((∅), (⊕))
@@ -53,7 +53,7 @@ import Util (HumanReadable(..), lensWithDefault, expectedKeys, (!?), (>$>), comb
 import qualified Control.Monad.Fail as Fail
 import Control.Monad.State (MonadState, state)
 import Control.Monad.Writer (runWriter)
-import Data.Aeson
+import Data.Aeson hiding (Key)
 import Data.Foldable (toList)
 import qualified Data.List.NonEmpty as NE
 import Data.Set (Set)

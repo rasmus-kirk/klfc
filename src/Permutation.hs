@@ -22,8 +22,8 @@ import Util (HumanReadable(..), sequenceTuple)
 import qualified Control.Monad.Fail as Fail
 import Data.Aeson (ToJSON, FromJSON, toJSON, parseJSON)
 import Data.Aeson.Types (Value(Array, Object), typeMismatch)
-import qualified Data.HashMap.Strict as HM
-import qualified Data.Text as T (pack, unpack)
+import qualified Data.Aeson.Key as K
+import qualified Data.Aeson.KeyMap as KM
 import Lens.Micro.Platform (over, _1)
 
 data Permutation α
@@ -78,12 +78,12 @@ xs1 `mappendAssocs` ((x, x'):xs) =
     (ys, (_, y):ys') → (x, y) : (ys ⧺ ys') `mappendAssocs` xs
 
 instance (ToJSON α, HumanReadable α) ⇒ ToJSON (Permutation α) where
-    toJSON (PAssocs xs)  = Object (HM.fromList (map (T.pack ∘ toString *** toJSON) xs))
+    toJSON (PAssocs xs)  = Object (KM.fromList (map (K.fromString ∘ toString *** toJSON) xs))
     toJSON (PCycles xss) = toJSON xss
 
 instance (FromJSON α, HumanReadable α, Ord α) ⇒ FromJSON (Permutation α) where
     parseJSON (Object o) =
-        traverse (sequenceTuple ∘ (parseString ∘ T.unpack *** parseJSON)) (HM.toList o) >>=
+        traverse (sequenceTuple ∘ (parseString ∘ K.toString *** parseJSON)) (KM.toList o) >>=
         fromAssocs ∘ sortBy (comparing fst)
     parseJSON (Array a) = fromCycles <$> traverse parseJSON (toList a)
     parseJSON v = typeMismatch "String or Array" v

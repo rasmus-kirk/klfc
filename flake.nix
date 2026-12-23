@@ -15,17 +15,12 @@
       let
         pkgs = nixpkgs.legacyPackages.${system};
 
-        haskellPackages = pkgs.haskell.packages.ghc810;
-
-        jailbreakUnbreak = pkg:
-          pkgs.haskell.lib.doJailbreak (pkg.overrideAttrs (_: { meta = { }; }));
+        haskellPackages = pkgs.haskellPackages;
 
         packageName = "keyboard-layout-files-creator";
       in {
         packages.${packageName} =
-          haskellPackages.callCabal2nix packageName self {
-            aeson = jailbreakUnbreak haskellPackages.aeson_1_5_6_0;
-          };
+          haskellPackages.callCabal2nix packageName self { };
 
         packages.default = self.packages.${system}.${packageName};
         defaultPackage = self.packages.${system}.default;
